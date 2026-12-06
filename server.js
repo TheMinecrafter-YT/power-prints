@@ -17,11 +17,11 @@ http.createServer((req, res) => {
     (req.url || "/").split("?")[0]
   );
 
-  const requested = pathname === "/"
-    ? "index.html"
-    : pathname.startsWith("/")
-      ? pathname.slice(1)
-      : pathname;
+const requested = pathname === "/"
+  ? "index.html"
+  : pathname.startsWith("/")
+    ? pathname.slice(1)
+    : pathname;
 
   const file = path.resolve(root, requested);
 
