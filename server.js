@@ -5,7 +5,7 @@ const path = require("path");
 
 const root = __dirname;
 
-const contentTypes = {
+const types = {
   ".html": "text/html; charset=utf-8",
   ".png": "image/png",
   ".css": "text/css; charset=utf-8",
@@ -17,29 +17,27 @@ http.createServer((req, res) => {
     (req.url || "/").split("?")[0]
   );
 
-  const relativePath = pathname === "/"
+  const requested = pathname === "/"
     ? "index.html"
-    : pathname.replace(/^\/+/, "");
+    : pathname.startsWith("/")
+      ? pathname.slice(1)
+      : pathname;
 
-  const filePath = path.resolve(root, relativePath);
+  const file = path.resolve(root, requested);
 
-  if (
-    !filePath.startsWith(root + path.sep) &&
-    filePath !== path.join(root, "index.html")
-  ) {
+  if (!file.startsWith(root + path.sep)) {
     res.writeHead(403);
     return res.end("Forbidden");
   }
 
-  fs.readFile(filePath, (error, data) => {
-    if (error) {
+  fs.readFile(file, (err, data) => {
+    if (err) {
       res.writeHead(404);
       return res.end("Not found");
     }
 
     res.writeHead(200, {
-      "Content-Type":
-        contentTypes[path.extname(filePath)] ||
+      "Content-Type": types[path.extname(file)] ||
         "application/octet-stream"
     });
 
